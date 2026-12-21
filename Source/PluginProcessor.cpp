@@ -337,7 +337,7 @@ void SubLab808Processor::refreshRuntimeParameters() noexcept
 void SubLab808Processor::prepareToPlay(double sr, int)
 {
     sampleRate = sr;
-    resetSound();
+    reset();
     {
         const std::lock_guard lock(controlMutex);
         runtimeParameters = readRuntimeParameters();
@@ -364,10 +364,11 @@ void SubLab808Processor::prepareToPlay(double sr, int)
     tuneSemitones.setCurrentAndTargetValue(std::round(runtimeParameters.tune));
 }
 
-void SubLab808Processor::resetSound()
+void SubLab808Processor::reset()
 {
     phase = 0.0; amp = 0.0f; pitchEnv = 0.0f; filterState = 0.0f; click = 0.0f;
     noiseState = initialNoiseSeed;
+    outputMeter.store(0.0f, std::memory_order_relaxed);
     active = false; gateReleased = false; currentKey = -1;
     for (auto& bend : channelBendSemitones) bend.setCurrentAndTargetValue(0.0f);
     clearHeldKeys();
@@ -678,7 +679,7 @@ void SubLab808Processor::getStateInformation(juce::MemoryBlock& dest)
             parameter.setProperty("id", parameterIds[i], nullptr);
             state.addChild(parameter, -1, nullptr);
         }
-        parameter.setProperty("value", values[i], nullptr);
+        parameter.setProperty("value", wk::storedParameterValue(values[i]), nullptr);
     }
     state.setProperty("factoryProgram", program, nullptr);
     state.setProperty("presetModified", modified, nullptr);
@@ -724,8 +725,7 @@ void SubLab808Processor::setStateInformation(const void* data, int size)
                     double value = 0.0;
                     const auto& range = rangedParameters[index]->getNormalisableRange();
                     if (! parseFiniteStateValue(child["value"], value)
-                        || value < static_cast<double>(range.start)
-                        || value > static_cast<double>(range.end)) return;
+                        || ! wk::inStoredRange(value, range)) return;
                     break;
                 }
         }

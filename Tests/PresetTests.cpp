@@ -358,6 +358,87 @@ void checkActionTokenGuards(const juce::File& root)
     std::puts("PASS: user Load revalidates its token after file/state preparation and preserves a newer restore.");
 }
 
+void checkPersistenceRoundTrips(const juce::File& root)
+{
+    const auto library = root.getChildFile("Library");
+    Processor source(library), reader(library);
+    const auto restore = [&reader](const juce::MemoryBlock& bytes)
+    {
+        reader.setStateInformation(bytes.getData(), static_cast<int>(bytes.getSize()));
+    };
+    for (int i = 0; i < source.getNumPrograms(); ++i)
+    {
+        source.setCurrentProgram(i);
+        const auto expected = values(source);
+        const auto other = (i + 1) % source.getNumPrograms();
+        reader.setCurrentProgram(other);
+        restore(saveRaceState(source));
+        require(reader.getCurrentProgram() == i, "factory program survives project recall");
+        sameValues(reader, expected);
+
+        const auto file = root.getChildFile("Export" + source.presets.extension());
+        ok(source.presets.exportCurrent(file));
+        wk::Preset imported;
+        ok(reader.presets.importPreset(file, imported));
+        reader.setCurrentProgram(other);
+        ok(reader.presets.load(imported));
+        sameValues(reader, expected);
+        ok(source.presets.saveAs("Copy " + juce::String(i), "Roundtrip"));
+        const auto copy = source.presets.current();
+        const auto users = reader.presets.userPresets();
+        require(std::any_of(users.begin(), users.end(), [&copy](const auto& item) { return item.id == copy.id; }),
+                "another instance lists the saved preset");
+        reader.setCurrentProgram(other);
+        ok(reader.presets.load(copy));
+        require(reader.presets.current().id == copy.id && ! reader.presets.isModified(),
+                "loaded selection keeps its baseline");
+        sameValues(reader, expected);
+    }
+    for (const auto& [id, unused] : factoryBank().front().values)
+    {
+        juce::ignoreUnused(unused);
+        auto* from = source.parameters.getParameter(id);
+        auto* to = reader.parameters.getParameter(id);
+        for (const float end : { 0.0f, 1.0f })
+        {
+            from->setValueNotifyingHost(end);
+            to->setValueNotifyingHost(1.0f - end);
+            restore(saveRaceState(source));
+            require(std::abs(from->getValue() - to->getValue()) < 0.00001f, "parameter limit survives recall");
+        }
+    }
+#if PRESET_TEST_SUBLAB
+    // Reproduce files produced before endpoint canonicalisation, independently of the new writer.
+    source.setCurrentProgram(61);
+    auto legacy = saveRaceTree(saveRaceState(source));
+    auto pitch = legacy.getChildWithProperty("id", "pitchdecay");
+    pitch.setProperty("value", "0.300000011920929", nullptr);
+    reader.setCurrentProgram(0);
+    restore(saveRaceBytes(legacy));
+    require(reader.getCurrentProgram() == 61, "legacy Pitch Decay maximum restores the whole state");
+    sameValues(reader, values(source));
+    pitch.setProperty("value", "0.300000012", nullptr);
+    reader.setCurrentProgram(0);
+    restore(saveRaceBytes(legacy));
+    require(reader.getCurrentProgram() == 0, "nearby invalid Pitch Decay maximum still fails closed");
+
+    const auto file = root.getChildFile("Legacy" + source.presets.extension());
+    for (const auto index : { 12, 61 })
+    {
+        source.setCurrentProgram(index);
+        ok(source.presets.exportCurrent(file));
+        auto json = juce::JSON::parse(file);
+        json["parameters"].getDynamicObject()->setProperty("pitchdecay",
+            index == 12 ? 0.004999999888241 : 0.300000011920929);
+        require(file.replaceWithText(juce::JSON::toString(json)), "write legacy JSON");
+        wk::Preset imported;
+        ok(reader.presets.importPreset(file, imported));
+        ok(reader.presets.load(imported));
+        sameValues(reader, values(source));
+    }
+#endif
+}
+
 void checkSelectionStateHardening(const juce::File& root)
 {
     Processor source(root.getChildFile("Source"));
@@ -1335,6 +1416,7 @@ int main(int argc, char** argv)
 #if defined(PRESET_TEST_SUBLAB)
         checkActionTokenGuards(root.getChildFile("ActionTokens"));
         checkSelectionStateHardening(root.getChildFile("SelectionState"));
+        checkPersistenceRoundTrips(root.getChildFile("RoundTrips"));
 #endif
         if (saveRestoreOnly) return 0;
         checkPresetReentrancy(root.getChildFile("Reentrancy"));

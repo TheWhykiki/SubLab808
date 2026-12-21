@@ -12,6 +12,26 @@
 
 namespace wk
 {
+// Prefer the decimal value on the parameter grid when it represents the same
+// float. JUCE otherwise prints e.g. 0.3f slightly above the promoted float limit.
+inline double storedParameterValue(float value) noexcept
+{
+    const auto decimal = std::round(static_cast<double>(value) * 1000000.0) / 1000000.0;
+    return juce::exactlyEqual(static_cast<float>(decimal), value) ? decimal : static_cast<double>(value);
+}
+
+inline bool inStoredRange(double value, const juce::NormalisableRange<float>& range)
+{
+    if (value >= range.start && value <= range.end) return true;
+    // Legacy XML and JSON use different decimal precision. Accept only the
+    // exact numbers produced by those writers, never a general float epsilon.
+    const auto limit = value < range.start ? range.start : range.end;
+    if (! juce::exactlyEqual(static_cast<float>(value), limit) || juce::exactlyEqual(std::trunc(limit), limit)) return false;
+    const juce::var endpoint(static_cast<double>(limit));
+    return juce::exactlyEqual(value, endpoint.toString().getDoubleValue())
+        || juce::exactlyEqual(value, juce::JSON::toString(endpoint, true).getDoubleValue());
+}
+
 struct Preset
 {
     juce::String id, name, category, description;
@@ -276,7 +296,7 @@ public:
         {
             const auto id = child["id"].toString();
             if (const auto it = preset.values.find(id); it != preset.values.end())
-                child.setProperty("value", it->second, nullptr);
+                child.setProperty("value", storedParameterValue(it->second), nullptr);
         }
         removeSelectionTrees(state);
         state.addChild(selectionTree(preset), -1, nullptr);
@@ -433,7 +453,7 @@ private:
         double parsed = 0.0;
         if (parameter == nullptr || ! parseFiniteNumber(encoded, parsed)) return false;
         const auto& range = parameter->getNormalisableRange();
-        if (parsed < static_cast<double>(range.start) || parsed > static_cast<double>(range.end)) return false;
+        if (! inStoredRange(parsed, range)) return false;
         result = static_cast<float>(parsed);
         return std::isfinite(result) && result >= range.start && result <= range.end;
     }
@@ -600,7 +620,7 @@ private:
         root->setProperty("name", preset.name); root->setProperty("category", preset.category);
         root->setProperty("description", preset.description);
         auto values = std::make_unique<juce::DynamicObject>();
-        for (const auto& [id, value] : preset.values) values->setProperty(id, value);
+        for (const auto& [id, value] : preset.values) values->setProperty(id, storedParameterValue(value));
         root->setProperty("parameters", juce::var(values.release()));
         if (auto result = file.getParentDirectory().createDirectory(); result.failed()) return result;
         juce::TemporaryFile temporary(file);
@@ -612,6 +632,10 @@ private:
             stream.flush();
             if (stream.getStatus().failed()) return stream.getStatus();
         }
+        Preset verified;
+        if (auto result = readFile(temporary.getFile(), verified); result.failed()) return result;
+        if (! sameSound(verified, preset))
+            return juce::Result::fail("Preset verification failed. The previous file was preserved.");
         if (! temporary.overwriteTargetFileWithTemporary())
             return juce::Result::fail("Could not replace the preset file; the previous file was preserved.");
 #if defined(PRESET_TEST_SUBLAB)
@@ -627,7 +651,7 @@ private:
         for (const auto& [id, value] : preset.values)
         {
             juce::ValueTree child("VALUE"); child.setProperty("id", id, nullptr);
-            child.setProperty("value", value, nullptr); tree.addChild(child, -1, nullptr);
+            child.setProperty("value", storedParameterValue(value), nullptr); tree.addChild(child, -1, nullptr);
         }
         return tree;
     }

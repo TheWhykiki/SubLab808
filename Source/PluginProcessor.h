@@ -12,6 +12,7 @@ public:
     explicit SubLab808Processor(juce::File presetStorage = {});
     ~SubLab808Processor() override;
     void prepareToPlay(double, int) override;
+    void reset() override;
     void releaseResources() override {}
     bool isBusesLayoutSupported(const BusesLayout&) const override;
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
@@ -83,7 +84,6 @@ private:
     void appendHeldKeyToOrder(int key);
     void clearHeldKeys();
     static int keyForMidiMessage(int channel, int note) noexcept;
-    void resetSound();
     float renderSample();
     bool parametersMatchProgram(int index);
     static uint64_t packEditorSize(int width, int height) noexcept;

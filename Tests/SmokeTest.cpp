@@ -1303,6 +1303,31 @@ int main(int argc, char** argv)
     if (! twoPhaseStateRegressions()) return 46;
     if (juce::SystemStats::getEnvironmentVariable("WHYKIKI_SMOKE_TEST_STATE_ONLY", {}) == "1") return 0;
     if (! acceptanceRegressions()) return 45;
+    {
+        SubLab808Processor subject, fresh;
+        for (auto* p : { &subject, &fresh })
+        {
+            p->parameters.getParameter("oneshot")->setValueNotifyingHost(0.0f);
+            p->parameters.getParameter("click")->setValueNotifyingHost(1.0f);
+            p->prepareToPlay(48000.0, 256);
+        }
+        juce::AudioBuffer<float> actual(2, 256), reference(2, 256);
+        juce::MidiBuffer notes;
+        notes.addEvent(juce::MidiMessage::pitchWheel(1, 16383), 0);
+        notes.addEvent(juce::MidiMessage::noteOn(1, 36, 0.9f), 1);
+        subject.processBlock(actual, notes);
+        if (actual.getMagnitude(0, 256) < 0.01f) return 48;
+        subject.reset();
+        notes.clear();
+        subject.processBlock(actual, notes);
+        if (actual.getMagnitude(0, 256) != 0.0f) return 48;
+        notes.addEvent(juce::MidiMessage::noteOn(1, 48, 0.9f), 0);
+        notes.addEvent(juce::MidiMessage::noteOff(1, 48), 100);
+        fresh.processBlock(reference, notes);
+        subject.processBlock(actual, notes);
+        for (int i = 0; i < 256; ++i)
+            if (std::abs(actual.getSample(0, i) - reference.getSample(0, i)) > 1.0e-6f) return 48;
+    }
     SubLab808Processor processor; processor.prepareToPlay(48000.0, 512);
     juce::AudioBuffer<float> audio(2, 4096); juce::MidiBuffer midi;
     midi.addEvent(juce::MidiMessage::noteOn(1, 36, (juce::uint8) 110), 0);
