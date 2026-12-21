@@ -34,7 +34,6 @@ OWN_DIRECTORIES = {"Source", "Tests", "Updater", "scripts", "cmake", "Installer"
 ROOT_FILES = {"CMakeLists.txt", "LICENSE", "COPYING", "NOTICE", "REUSE.toml", ".gitignore", ".gitmodules"}
 SECRET_SUFFIXES = {".pfx", ".p12", ".pem", ".key", ".keychain", ".keychain-db"}
 PRIVATE_KEY = re.compile(br"-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----")
-IDENTITY = "Whykiki Audio"
 
 
 class SourceError(ValueError):

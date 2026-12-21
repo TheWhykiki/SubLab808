@@ -41,7 +41,7 @@ function(wk_add_updater product)
         add_custom_command(OUTPUT "${updater_app}/Contents/MacOS/${product}Updater"
             COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/scripts/build-updater.py"
                 --product "${product}" --version "${PROJECT_VERSION}" --output "${updater_app}" ${updater_arch_args} ${updater_pin_args}
-            DEPENDS scripts/build-updater.py Updater/main.swift Updater/UpdateCore.swift
+            DEPENDS scripts/build-updater.py release/product.json Updater/main.swift Updater/UpdateCore.swift
                     Updater/HTTPClient.swift Updater/PackageService.swift
                     Updater/UpdaterApp.swift Updater/InstallationRecord.swift
                     Updater/SignerPolicy.swift "${CMAKE_CURRENT_BINARY_DIR}/Updater/signer-pins.txt"
@@ -64,11 +64,13 @@ function(wk_add_updater product)
         return()
     endif()
 
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/Installer/Windows/package-config.json")
     file(READ "${CMAKE_CURRENT_SOURCE_DIR}/Installer/Windows/package-config.json" installer_config)
     string(JSON configured_product GET "${installer_config}" productName)
     string(JSON configured_manufacturer GET "${installer_config}" manufacturer)
-    if(NOT configured_product STREQUAL product OR NOT configured_manufacturer STREQUAL "Whykiki Audio")
-        message(FATAL_ERROR "Windows installer identity does not match ${product}/Whykiki Audio")
+    if(NOT configured_product STREQUAL product OR NOT configured_manufacturer STREQUAL WK_PRODUCT_MANUFACTURER)
+        message(FATAL_ERROR "Windows installer identity does not match ${product}/${WK_PRODUCT_MANUFACTURER}")
     endif()
 
     if(JUCE_TARGET_ARCHITECTURE STREQUAL "x86_64")

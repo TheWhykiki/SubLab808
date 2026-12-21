@@ -1231,7 +1231,7 @@ int taskDialog(const std::wstring& title, const std::wstring& instruction,
     config.cbSize = sizeof(config);
     const auto sourceUrl = L"https://github.com/" + widen(kOwner) + L"/" + widen(kRepository)
                          + L"/releases/tag/v" + widen(kInstalledVersion);
-    const auto license = widen(kProduct) + L" " + widen(kInstalledVersion)
+    const auto license = widen(kManufacturer) + L" · " + widen(kProduct) + L" " + widen(kInstalledVersion)
         + L"\nCopyright © Whykiki Audio\nGNU AGPL-3.0-only. Ohne Gewährleistung."
         + L"\n<a href=\"https://www.gnu.org/licenses/agpl-3.0.html\">Lizenz lesen</a>"
         + L"\n<a href=\"" + sourceUrl + L"\">Quellcode dieser Version</a>";
@@ -2964,7 +2964,7 @@ std::string prepareOperation(const Path& root, const std::optional<std::string>&
 {
     if (newest)
     {
-        const auto answer = taskDialog(widen(kProduct) + L" Update", L"Unvollständiges Update gefunden",
+        const auto answer = taskDialog(widen(kManufacturer) + L" · " + widen(kProduct) + L" Update", L"Unvollständiges Update gefunden",
             L"Ja: sicher fortsetzen. Nein: einen neuen Vorgang beginnen. Es werden keine DAWs beendet.",
             TDCBF_YES_BUTTON | TDCBF_NO_BUTTON | TDCBF_CANCEL_BUTTON, TD_WARNING_ICON);
         if (answer == IDCANCEL) fail("Update canceled; the saved operation remains available");
@@ -3031,7 +3031,7 @@ void validateConfiguration()
 int worker(const Path& operation, Journal& journal,
            const std::optional<ReleaseGateInvocation>& releaseGate)
 {
-    const auto title = widen(kProduct) + L" Update";
+    const auto title = widen(kManufacturer) + L" · " + widen(kProduct) + L" Update";
     const auto headless = releaseGate.has_value();
     std::optional<Release> currentGateCandidate;
     if (releaseGate)
@@ -3323,7 +3323,7 @@ int runWindowsUpdater()
     catch (const std::exception& error)
     {
         if (! releaseGateCommandLine)
-            taskDialog(widen(kProduct) + L" Update", L"Update nicht abgeschlossen",
+            taskDialog(widen(kManufacturer) + L" · " + widen(kProduct) + L" Update", L"Update nicht abgeschlossen",
                        widen(std::string(error.what())
                            + "\n\nEs wurde kein Erfolg gemeldet. Offline-, Abbruch- und Neustartfälle können "
                              "über den gespeicherten Vorgang erneut versucht werden."),

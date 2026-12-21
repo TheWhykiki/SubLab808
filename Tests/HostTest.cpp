@@ -303,7 +303,10 @@ int runHostTest(int argc, char** argv)
     juce::OwnedArray<juce::PluginDescription> descriptions;
     scanner.findAllTypesForFile(descriptions, pluginPath);
     if (descriptions.isEmpty()) { std::fprintf(stderr, "[host-test] no plugin descriptions found\n"); return 2; }
-    std::fprintf(stderr, "[host-test] found: %s\n", descriptions[0]->name.toRawUTF8());
+    std::fprintf(stderr, "[host-test] found: %s by %s\n", descriptions[0]->name.toRawUTF8(),
+                 descriptions[0]->manufacturerName.toRawUTF8());
+    if (descriptions.size() != 1 || descriptions[0]->name != "SubLab808"
+        || descriptions[0]->manufacturerName != "Sondheim") return 2;
 
     juce::AudioPluginFormatManager manager;
     manager.addFormat(std::make_unique<juce::VST3PluginFormat>());

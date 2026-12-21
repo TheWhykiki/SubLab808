@@ -474,7 +474,7 @@ jobs:
             Architecture = '${{ matrix.artifact_arch }}'
             ExpectedMsiArchitecture = '${{ matrix.msi_architecture }}'
             ExpectedVersion = $env:WK_RELEASE_VERSION
-            ExpectedManufacturer = 'Whykiki Audio'
+            ExpectedManufacturer = 'Sondheim'
             ExpectedUpgradeCode = '${{ matrix.upgrade_code }}'
             ExpectedOtherArchitectureUpgradeCode = '${{ matrix.other_architecture_upgrade_code }}'
             ExpectedProfileEku = $env:WK_PROFILE_EKU
@@ -1509,7 +1509,7 @@ jobs:
             Product = 'SubLab808'
             Architecture = '${{ matrix.artifact_arch }}'
             ExpectedMsiArchitecture = '${{ matrix.msi_architecture }}'
-            ExpectedManufacturer = 'Whykiki Audio'
+            ExpectedManufacturer = 'Sondheim'
             ExpectedUpgradeCode = '${{ matrix.upgrade_code }}'
             ExpectedOtherArchitectureUpgradeCode = '${{ matrix.other_architecture_upgrade_code }}'
             CandidateReleaseId = [long]$env:WK_CANDIDATE_RELEASE_ID

@@ -221,12 +221,13 @@ if ($certificates[0].GetAttribute('allowUntrustedRoot') -cne 'false') {
     def test_product_configuration_has_stable_architecture_identities(self) -> None:
         self.assertEqual(self.config["schemaVersion"], 1)
         self.assertEqual(self.config["productName"], PRODUCT)
-        self.assertEqual(self.config["manufacturer"], "Whykiki Audio")
+        self.assertEqual(self.config["manufacturer"], "Sondheim")
         codes = self.config["upgradeCodes"]
         self.assertEqual(set(codes), {"x64", "arm64ec"})
         self.assertNotEqual(codes["x64"].casefold(), codes["arm64ec"].casefold())
         for architecture, value in codes.items():
             parsed = uuid.UUID(value)
+            # The original UUID namespace and seed are permanent MSI upgrade identities.
             expected = uuid.uuid5(
                 UPGRADE_NAMESPACE,
                 f"Whykiki Audio/{PRODUCT}/Windows MSI/{architecture}/upgrade",

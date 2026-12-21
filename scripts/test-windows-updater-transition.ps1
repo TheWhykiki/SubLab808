@@ -924,7 +924,7 @@ function Remove-VerifiedOperationDirectories {
 
 if (-not $IsWindows) { throw 'Windows updater transition acceptance must run on Windows.' }
 Assert-Condition ($Product -ceq 'SubLab808') 'This transition gate is bound to SubLab808.'
-Assert-Condition ($ExpectedManufacturer -ceq 'Whykiki Audio') `
+Assert-Condition ($ExpectedManufacturer -ceq 'Sondheim') `
     'This transition gate is bound to the production manufacturer.'
 Assert-Condition ($CandidateTag -cmatch `
     '^v(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,4})$') `

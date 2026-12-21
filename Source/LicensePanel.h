@@ -28,9 +28,9 @@ public:
         addAndMakeVisible(close);
     }
 
-    void configure(const juce::String& product, const juce::String& version)
+    void configure(const juce::String& product, const juce::String& version, const juce::String& manufacturer)
     {
-        text.setText(product + " " + version
+        text.setText(product + " " + version + "  /  " + manufacturer
             + "\nCopyright (c) 2026 TheWhykiki / Whykiki Audio"
               "\n\nFree software under GNU AGPL version 3 only."
               "\nYou may use, study, modify and redistribute it under that licence."

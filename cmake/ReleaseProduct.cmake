@@ -11,6 +11,9 @@ endforeach()
 set(WK_PRODUCT_NAME "${WK_CONFIG_productName}")
 set(WK_PRODUCT_VERSION "${WK_CONFIG_version}")
 set(WK_PRODUCT_MANUFACTURER "${WK_CONFIG_manufacturer}")
+# Use the release identity in all editor builds, including standalone test hosts.
+set_property(SOURCE Source/PluginEditor.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    WK_EDITOR_MANUFACTURER="${WK_PRODUCT_MANUFACTURER}")
 set(WK_PRODUCT_BUNDLE_ID "${WK_CONFIG_bundleId}")
 set(WK_PLUGIN_MANUFACTURER_CODE "${WK_CONFIG_pluginManufacturerCode}")
 set(WK_PLUGIN_CODE "${WK_CONFIG_pluginCode}")

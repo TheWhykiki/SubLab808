@@ -180,7 +180,7 @@ target_compile_features(${PROJECT_NAME}WindowsUpdater PRIVATE cxx_std_20)
 target_compile_definitions(${PROJECT_NAME}WindowsUpdater PRIVATE
     WK_WINDOWS_UPDATER_PRODUCT="${PROJECT_NAME}"
     WK_WINDOWS_UPDATER_VERSION="${PROJECT_VERSION}"
-    WK_WINDOWS_UPDATER_MANUFACTURER="Whykiki Audio"
+    WK_WINDOWS_UPDATER_MANUFACTURER="Sondheim"
     WK_WINDOWS_UPDATER_GITHUB_OWNER="TheWhykiki"
     WK_WINDOWS_UPDATER_GITHUB_REPOSITORY="${PROJECT_NAME}"
     WK_WINDOWS_UPDATER_UPGRADE_CODE="${CURRENT_ARCH_UPGRADE_CODE}"
@@ -222,7 +222,7 @@ fixed; the packager creates a cryptographically random 32-byte challenge and a
 separate random private named-pipe endpoint for every invocation:
 
 ```text
-ProductUpdater.exe --validate-build-contract --challenge 64-HEX --response-pipe WhykikiAudio.UpdaterBuildContract.32-HEX --parent-process-id DECIMAL-PID --product Product --version 1.2.3 --manufacturer "Whykiki Audio" --github-owner TheWhykiki --github-repository Product --architecture x64 --upgrade-code CURRENT-GUID --other-upgrade-code OTHER-GUID --current-profile-eku PROFILE-OID --next-profile-eku EMPTY-OR-NEXT-PROFILE-OID --release-gate-public-key-xy 128-UPPER-HEX-X-THEN-Y --release-gate-next-public-key-xy EMPTY-OR-DISTINCT-128-UPPER-HEX
+ProductUpdater.exe --validate-build-contract --challenge 64-HEX --response-pipe WhykikiAudio.UpdaterBuildContract.32-HEX --parent-process-id DECIMAL-PID --product Product --version 1.2.3 --manufacturer "Sondheim" --github-owner TheWhykiki --github-repository Product --architecture x64 --upgrade-code CURRENT-GUID --other-upgrade-code OTHER-GUID --current-profile-eku PROFILE-OID --next-profile-eku EMPTY-OR-NEXT-PROFILE-OID --release-gate-public-key-xy 128-UPPER-HEX-X-THEN-Y --release-gate-next-public-key-xy EMPTY-OR-DISTINCT-128-UPPER-HEX
 ```
 
 Use `arm64ec` (lowercase) for Windows on Arm. The WIN32-subsystem helper does not

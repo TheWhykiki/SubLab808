@@ -376,7 +376,7 @@ def validate_assets(
                  f"MSI display-name evidence is invalid for {architecture}")
         _require("productName" not in validation,
                  f"Ambiguous legacy MSI product-name evidence is forbidden for {architecture}")
-        _require(validation.get("manufacturer") == "Whykiki Audio",
+        _require(validation.get("manufacturer") == config["manufacturer"],
                  f"MSI manufacturer evidence is invalid for {architecture}")
         _require(validation.get("productLanguage") == "1033",
                  f"MSI language evidence is invalid for {architecture}")

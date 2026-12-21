@@ -1,6 +1,8 @@
 # SubLab808
 
 Eigenständiger, nativer 808-Bass-Synth für Cubase und andere VST3-Hosts auf macOS und Windows, Entwicklungsstand 1.4.0.
+In der Plugin-Liste der DAW steht **SubLab808** unter **Sondheim**.
+Die Kennungen für bestehende Projekte und die bisherigen Preset-Pfade bleiben erhalten.
 Die Klangerzeugung ist neu implementiert und verwendet keine Binärdaten oder Samples von 808 Lab.
 Das macOS-VST3 wird als Universal Binary mit nativen `arm64`- und `x86_64`-Slices
 für macOS 11 oder neuer gebaut. Unter Windows entstehen getrennte `x64`- und

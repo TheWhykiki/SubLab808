@@ -45,6 +45,9 @@ def main():
     except ValueError as error:
         parser.error(str(error))
     root = Path(__file__).resolve().parent.parent
+    config = json.loads((root / "release/product.json").read_text(encoding="utf-8"))
+    if config["productName"] != args.product:
+        parser.error("updater product differs from release/product.json")
     destination = args.output.resolve()
     if destination.name != args.product + "Updater.app":
         parser.error("output must name the product's generated Updater.app bundle")
@@ -73,7 +76,7 @@ def main():
                 "CFBundleName": args.product + " Update", "CFBundleExecutable": name,
                 "CFBundlePackageType": "APPL", "CFBundleShortVersionString": args.version,
                 "CFBundleVersion": args.version, "LSMinimumSystemVersion": "11.0",
-                "NSHighResolutionCapable": True, "WKProduct": args.product,
+                "NSHighResolutionCapable": True, "WKProduct": args.product, "WKManufacturer": config["manufacturer"],
                 "WKSignerPins": dict(zip(fields, pins)), "WKLicense": "AGPL-3.0-only",
                 "WKSourceURL": f"https://github.com/TheWhykiki/{args.product}/tree/v{args.version}"}
         (app / "Contents/Info.plist").write_bytes(plistlib.dumps(info))

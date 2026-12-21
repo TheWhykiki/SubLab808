@@ -3,6 +3,7 @@ import Foundation
 import Darwin
 
 final class UpdaterApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private let manufacturer = Bundle.main.object(forInfoDictionaryKey: "WKManufacturer") as? String ?? "VST3"
     var window: NSWindow!
     let status = NSTextField(wrappingLabelWithString: "")
     let detail = NSTextField(wrappingLabelWithString: "")
@@ -64,7 +65,7 @@ final class UpdaterApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 }
                 host = running
             }
-            window.title = product.rawValue + " Update"
+            window.title = manufacturer + " · " + product.rawValue + " Update"
             try SignerPolicy.embedded().requireConfigured()
             detail.stringValue = "Installiert: \(current!) · Installationsziel: /Library/Audio/Plug-Ins/VST3\nDer Updater bleibt beim Schließen der DAW geöffnet."
             if let pending = pending {
@@ -94,7 +95,7 @@ final class UpdaterApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.mainMenu = menu
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 360),
                           styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-        window.title = "Whykiki Audio Update"
+        window.title = manufacturer + " Update"
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()
@@ -136,10 +137,10 @@ final class UpdaterApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     var criticalOperation: Bool { checkingInstallation || (busy && step == .install) }
     @objc func showLicense() {
-        let name = (Bundle.main.object(forInfoDictionaryKey: "WKProduct") as? String) ?? "Whykiki Audio"
+        let name = (Bundle.main.object(forInfoDictionaryKey: "WKProduct") as? String) ?? "VST3"
         let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.0.0"
         let alert = NSAlert()
-        alert.messageText = "\(name) Updater \(version)"
+        alert.messageText = "\(manufacturer) · \(name) Updater \(version)"
         alert.informativeText = "Copyright © 2026 Whykiki Audio\nAGPL-3.0-only · Ohne Gewährleistung\nQuellcode und Lizenz dieser Version:\nhttps://github.com/TheWhykiki/\(name)/tree/v\(version)"
         alert.addButton(withTitle: "Schließen")
         alert.addButton(withTitle: "Quellcode und Lizenz öffnen")

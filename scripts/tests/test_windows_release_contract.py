@@ -317,7 +317,7 @@ class WindowsReleaseContractTests(unittest.TestCase):
             "Architecture = '${{ matrix.artifact_arch }}'",
             "ExpectedMsiArchitecture = '${{ matrix.msi_architecture }}'",
             "ExpectedVersion = $env:WK_RELEASE_VERSION",
-            "ExpectedManufacturer = 'Whykiki Audio'",
+            "ExpectedManufacturer = 'Sondheim'",
             "ExpectedUpgradeCode = '${{ matrix.upgrade_code }}'",
             "ExpectedOtherArchitectureUpgradeCode = '${{ matrix.other_architecture_upgrade_code }}'",
             "ExpectedProfileEku = $env:WK_PROFILE_EKU",
@@ -1439,7 +1439,7 @@ class WindowsReleaseContractTests(unittest.TestCase):
                 "path": "Contents\\Resources\\moduleinfo.json",
                 "sha256": "C3" * 32,
                 "name": PRODUCT,
-                "manufacturer": "Whykiki Audio",
+                "manufacturer": "Sondheim",
                 "version": version,
                 "classIdentities": [
                     f"{entry['cid']}|{entry['category']}"
@@ -1449,7 +1449,7 @@ class WindowsReleaseContractTests(unittest.TestCase):
             "pluginVersionResource": {
                 "fileVersion": version,
                 "productVersion": version,
-                "companyName": "Whykiki Audio",
+                "companyName": "Sondheim",
                 "productName": PRODUCT,
                 "fileDescription": PRODUCT,
                 "mutationTests": 3,
@@ -1457,7 +1457,7 @@ class WindowsReleaseContractTests(unittest.TestCase):
             "updaterVersionResource": {
                 "fileVersion": version,
                 "productVersion": version,
-                "companyName": "Whykiki Audio",
+                "companyName": "Sondheim",
                 "productName": PRODUCT,
                 "fileDescription": f"{PRODUCT} Updater",
                 "internalName": f"{PRODUCT}Updater",
@@ -1528,7 +1528,7 @@ class WindowsReleaseContractTests(unittest.TestCase):
                     if architecture == "x64"
                     else f"{PRODUCT} VST3 - Windows on Arm (ARM64EC)"
                 ),
-                "manufacturer": "Whykiki Audio",
+                "manufacturer": "Sondheim",
                 "productLanguage": "1033",
                 "msiDeploymentCompliant": "1",
                 "secureCustomProperties": [
